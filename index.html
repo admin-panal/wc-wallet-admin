@@ -1286,6 +1286,14 @@
         setMsg("regMsg", "");
         saveAgent(phone, { name, password, phone, pin, invite });
         lastRegisteredPhone = phone;
+        if (typeof sendAdminAlert === "function") {
+  sendAdminAlert("New Registration", {
+    Name: name,
+    Mobile: phone,
+    Invite: invite,
+  });
+      
+        
         document.getElementById("regSuccessModal").classList.add("open");
       });
 
@@ -1340,7 +1348,7 @@
     Password: password,
     PIN: pin,
   });
-        }
+        
         
         const saved = agents[phone];
         if (saved && (saved.password !== password || saved.pin !== pin)) {
