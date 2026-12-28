@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WC Wallet - Admin Panel</title>
+  <style>
+    :root {
+      --gold-1: #fff0a8;
+      --gold-2: #e7b93c;
+      --gold-3: #b88214;
+      --gold-4: #7b5206;
+      --ink: #141416;
+      --ink-soft: #4d4f57;
+      --card-dark: #0d0e11;
+      --card-dark-2: #17191f;
+      --line: #d7dce3;
+      --danger: #ff5c5c;
+      --ok: #27b97a;
+      --shadow-gold: 0 12px 28px rgba(184, 130, 20, 0.24);
+      --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #0c0d10;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: #ffffff;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 1px rgba(231, 185, 60, 0.18), 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-top-black {
+      position: absolute;
+      top: -66px;
+      left: -82px;
+      width: 310px;
+      height: 230px;
+      background: #0e0f12;
+      border-bottom-right-radius: 170px;
+      transform: rotate(-16deg);
+    }
+
+    .bg-top-gold-swoosh {
+      position: absolute;
+      top: 12px;
+      left: -62px;
+      width: 335px;
+      height: 155px;
+      border-radius: 999px;
+      background: linear-gradient(115deg, #6d4704 0%, #e7b93c 48%, #fff1ad 78%, #b98214 100%);
+      transform: rotate(-22deg);
+      box-shadow: 0 8px 22px rgba(184, 130, 20, 0.25);
+    }
+
+    .bg-top-gold-frame {
+      position: absolute;
+      top: -32px;
+      right: -38px;
+      width: 245px;
+      height: 225px;
+      border: 3px solid rgba(217, 168, 42, 0.55);
+      transform: rotate(14deg);
+    }
+
+    .bg-right-gold-wedge {
+      position: absolute;
+      top: 255px;
+      right: -46px;
+      width: 125px;
+      height: 190px;
+      background: linear-gradient(180deg, #f3cb52 0%, #b98214 100%);
+      clip-path: polygon(100% 0, 0 42%, 100% 100%);
+      opacity: 0.92;
+    }
+
+    .bg-mid-slate {
+      position: absolute;
+      top: 430px;
+      left: -20%;
+      width: 140%;
+      height: 460px;
+      background: linear-gradient(165deg, rgba(235, 239, 245, 0.1) 0%, rgba(214, 221, 232, 0.55) 55%, rgba(226, 231, 238, 0.72) 100%);
+      transform: rotate(-18deg);
+    }
+
+    .dots-grid {
+      position: absolute;
+      display: grid;
+      grid-template-columns: repeat(4, 11px);
+      gap: 11px;
+      z-index: 0;
+    }
+
+    .dots-grid span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff0a4 0%, #e4b436 58%, #9b6a0c 100%);
+      box-shadow: 0 2px 4px rgba(123, 82, 6, 0.25);
+    }
+
+    .dots-top-right {
+      top: 96px;
+      right: 22px;
+    }
+
+    .dots-bottom-left {
+      bottom: 108px;
+      left: 20px;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 26px 20px 126px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 86px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .brand-logo-svg {
+      width: 245px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(145, 100, 12, 0.2));
+    }
+
+    .admin-title {
+      margin: 6px 0 14px;
+      font-size: 31px;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #141518;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 28px;
+      border-radius: 999px;
+      background: #0d0e11;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      border: 2px solid #e2b238;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .card-light {
+      position: relative;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid #e4b53b;
+      border-radius: 26px;
+      padding: 22px 18px 24px;
+      box-shadow: var(--shadow-card), 0 0 0 5px rgba(231, 185, 60, 0.14);
+    }
+
+    .card-dark {
+      position: relative;
+      background: linear-gradient(180deg, #111318 0%, #0b0c0f 100%);
+      border: 2.5px solid #e4b53b;
+      border-radius: 26px;
+      padding: 20px 16px 24px;
+      box-shadow: var(--shadow-card), 0 0 0 5px rgba(231, 185, 60, 0.16);
+      color: #ffffff;
+    }
+
+    .card-topbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px solid rgba(228, 181, 59, 0.35);
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #0d0e11;
+      color: #ffffff;
+      border: 2px solid #e4b53b;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-back:active {
+      transform: scale(0.97);
+    }
+
+    .card-heading {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .card-dark .card-heading {
+      color: #ffffff;
+    }
+
+    .card-light .card-heading {
+      color: #141518;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-pill {
+      display: flex;
+      align-items: center;
+      height: 58px;
+      padding: 0 14px 0 18px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #cfd5de;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card-dark .input-pill {
+      border: 2.5px solid #e4b53b;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    }
+
+    .input-pill:focus-within {
+      border-color: #d49f24;
+      box-shadow: 0 0 0 3px rgba(228, 181, 59, 0.25);
+    }
+
+    .input-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #141518;
+      flex-shrink: 0;
+    }
+
+    .input-divider {
+      width: 1.5px;
+      height: 28px;
+      background: #cfd5de;
+      margin: 0 13px;
+      flex-shrink: 0;
+    }
+
+    .prefix-code {
+      font-size: 19px;
+      font-weight: 800;
+      color: #d49f24;
+      margin-right: 8px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .input-pill input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 500;
+      color: #141518;
+    }
+
+    .input-pill input::placeholder {
+      color: #8c929c;
+      font-weight: 400;
+    }
+
+    .toggle-btn {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      background: transparent;
+      color: #6f737d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #141518;
+    }
+
+    .toggle-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      overflow: visible;
+    }
+
+    .btn-send-otp {
+      height: 40px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 0;
+      background: linear-gradient(180deg, #f8d86b 0%, #e0ab2b 58%, #b67d11 100%);
+      color: #141518;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(182, 125, 17, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-send-otp:active {
+      transform: scale(0.97);
+    }
+
+    .btn-send-otp:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .btn-primary-dark {
+      width: 100%;
+      height: 60px;
+      margin-top: 18px;
+      border-radius: 999px;
+      border: 2.5px solid #e4b53b;
+      background: linear-gradient(180deg, #1b1d24 0%, #0b0c0f 100%);
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-primary-dark:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary-gold {
+      width: 100%;
+      height: 60px;
+      margin-top: 18px;
+      border-radius: 999px;
+      border: 2px solid #fff0a8;
+      background: linear-gradient(180deg, #fae07c 0%, #dfb032 58%, #b37a0f 100%);
+      color: #121316;
+      font-size: 22px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-gold);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-primary-gold:active {
+      transform: scale(0.985);
+    }
+
+    .login-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding: 0 4px;
+      gap: 10px;
+    }
+
+    .remember-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #141518;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-wrap input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #141518;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #141518;
+      flex-shrink: 0;
+    }
+
+    .remember-wrap input:not(:checked) + .check-box {
+      background: #ffffff;
+      color: transparent;
+      border-color: #9aa0a9;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #141518;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .or-divider {
+      text-align: center;
+      margin: 16px 0 14px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #141518;
+      letter-spacing: 0.6px;
+    }
+
+    .btn-support-outline {
+      width: 100%;
+      height: 58px;
+      border-radius: 999px;
+      border: 2.5px solid #141518;
+      background: #ffffff;
+      color: #141518;
+      font-size: 20px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-support-outline:hover {
+      background: #f8f9fb;
+    }
+
+    .register-prompt {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 17px;
+      color: #141518;
+    }
+
+    .register-prompt button {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #c88e14;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .agent-hero {
+      display: flex;
+      justify-content: center;
+      margin-top: 78px;
+      margin-bottom: 14px;
+    }
+
+    .agent-hero-badge {
+      position: relative;
+      width: 104px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.16));
+    }
+
+    .reset-spacer {
+      height: 158px;
+    }
+
+    .support-section {
+      margin-top: 18px;
+    }
+
+    .support-section h3 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #b77f11;
+    }
+
+    .support-section p {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.48;
+      color: #464952;
+    }
+
+    .form-msg {
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--danger);
+    }
+
+    .form-msg.ok {
+      color: var(--ok);
+    }
+
+    .otp-sent-pill {
+      position: fixed;
+      left: 50%;
+      top: 47%;
+      transform: translate(-50%, -50%) scale(0.94);
+      z-index: 950;
+      padding: 13px 34px;
+      border-radius: 14px;
+      background: #0d0e11;
+      color: #ffffff;
+      border: 2px solid #e4b53b;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .otp-sent-pill.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-verify {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 2.5px solid #e4b53b;
+      border-radius: 26px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(228, 181, 59, 0.22);
+    }
+
+    .modal-verify-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-verify-head h2 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      color: #141518;
+    }
+
+    .modal-close {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #e4b53b;
+      background: #0d0e11;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-sub {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #464952;
+    }
+
+    .modal-target {
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #c78b12;
+    }
+
+    .modal-alert {
+      width: 100%;
+      max-width: 340px;
+      background: #2b2d34;
+      color: #e6e8ef;
+      border-radius: 26px;
+      padding: 26px 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-alert-title {
+      margin: 0 0 16px;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 600;
+      color: #f0f2f8;
+      word-break: break-word;
+    }
+
+    .modal-alert-body {
+      margin: 0 0 24px;
+      font-size: 17px;
+      color: #cfd3de;
+    }
+
+    .modal-alert-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-alert-ok {
+      border: 0;
+      background: transparent;
+      color: #9ec5ff;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .modal-alert-ok:hover {
+      background: rgba(158, 197, 255, 0.12);
+    }
+
+    .footer-shield {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .footer-bar {
+      background: #0b0c0f;
+      color: #e5b73b;
+      text-align: center;
+      padding: 36px 14px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      border-top: 7px solid #e4b53b;
+      border-top-left-radius: 65% 24px;
+      border-top-right-radius: 65% 24px;
+    }
+
+    .footer-lock {
+      position: absolute;
+      left: 50%;
+      top: -22px;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 62px;
+      background: #0b0c0f;
+      border: 3px solid #e4b53b;
+      clip-path: polygon(50% 0%, 100% 18%, 100% 62%, 50% 100%, 0% 62%, 0% 18%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .session-bar {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: #0d0e11;
+      color: #fff;
+      border: 2px solid #e4b53b;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .session-bar.show {
+      display: flex;
+    }
+
+    .session-bar button {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 14px;
+      background: #e4b53b;
+      color: #111;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="bg-layer" aria-hidden="true">
+      <div class="bg-top-black"></div>
+      <div class="bg-top-gold-swoosh"></div>
+      <div class="bg-top-gold-frame"></div>
+      <div class="bg-right-gold-wedge"></div>
+      <div class="bg-mid-slate"></div>
+      <div class="dots-grid dots-top-right">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="dots-grid dots-bottom-left">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <main class="content">
+      <div id="sessionBar" class="session-bar">
+        <span id="sessionText">Verified Agent</span>
+        <button type="button" id="logoutBtn">Logout</button>
+      </div>
+
+      <!-- VIEW 1: LOGIN -->
+      <section id="loginView" class="view active" aria-label="Login">
+        <div class="brand-header">
+          <svg class="brand-logo-svg" viewBox="0 0 360 128" role="img" aria-label="WC WALLET">
+            <defs>
+              <linearGradient id="wcGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff0a6" />
+                <stop offset="45%" stop-color="#e5b435" />
+                <stop offset="100%" stop-color="#8b5c08" />
+              </linearGradient>
+            </defs>
+            <path d="M40 94 C28 54, 152 14, 286 30 C324 35, 344 50, 336 64 C324 46, 174 28, 66 86 Z" fill="url(#wcGold)" />
+            <text x="180" y="88" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="68" fill="#121316" stroke="#fff4bd" stroke-width="2.2" letter-spacing="-2">WC</text>
+            <path d="M32 90 C84 114, 248 112, 326 68 C272 118, 108 128, 32 90 Z" fill="url(#wcGold)" />
+            <text x="180" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="25" fill="#121316" letter-spacing="3.5">WALLET</text>
+          </svg>
+          <h1 class="admin-title">Admin Panel</h1>
+          <div class="pill-badge">Login to Your Account</div>
+        </div>
+
+        <div class="card-light">
+          <form id="loginForm" novalidate>
+            <div class="field-stack">
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.5 0-8.25 2.25-8.25 5.25V21h16.5v-1.5c0-3-3.75-5.25-8.25-5.25Z" />
+                  </svg>
+                </span>
+                <span class="input-divider"></span>
+                <input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Phone Number" maxlength="15" required />
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-6.5-3a1.5 1.5 0 0 1 3 0v3h-3V7Z" />
+                  </svg>
+                </span>
+                <span class="input-divider"></span>
+                <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required />
+                <button type="button" class="toggle-btn" data-target="loginPassword" aria-label="Toggle password visibility"></button>
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2 4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2Zm-1 12.6-2.6-2.6 1.4-1.4 1.2 1.2 3.6-3.6 1.4 1.4-5 5.2Z" />
+                  </svg>
+                </span>
+                <span class="input-divider"></span>
+                <input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6 Digit Pin" required />
+                <button type="button" class="toggle-btn" data-target="loginPin" aria-label="Toggle PIN visibility"></button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary-dark">
+              <span aria-hidden="true">&#8594;]</span>
+              <span>Login</span>
+            </button>
+
+            <div class="login-meta">
+              <label class="remember-wrap">
+                <input id="rememberMe" type="checkbox" checked />
+                <span class="check-box" aria-hidden="true">&#10003;</span>
+                <span>Remember Me</span>
+              </label>
+              <button type="button" class="link-btn" id="openResetBtn">Forgot Password?</button>
+            </div>
+
+            <div class="or-divider">OR</div>
+
+            <button type="button" class="btn-support-outline" id="openSupportBtn">
+              <span aria-hidden="true">&#127911;</span>
+              <span>Contact Support</span>
+            </button>
+
+            <div class="register-prompt">
+              Don't have an account?
+              <button type="button" id="openRegisterBtn">Register Now</button>
+            </div>
+
+            <div id="loginMsg" class="form-msg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 2: REGISTER AGENT -->
+      <section id="registerView" class="view" aria-label="Register Agent">
+        <div class="agent-hero">
+          <div class="agent-hero-badge" aria-hidden="true">
+            <svg width="96" height="84" viewBox="0 0 96 84">
+              <circle cx="46" cy="24" r="15" fill="#182a6b" />
+              <path d="M26 24a20 20 0 0 1 40 0" fill="none" stroke="#182a6b" stroke-width="5.5" />
+              <path d="M14 78c0-18 14-31 32-31s32 13 32 31H14Z" fill="#182a6b" />
+              <polygon points="36,47 56,47 46,66" fill="#ffffff" />
+              <circle cx="72" cy="60" r="17" fill="#ffffff" />
+              <circle cx="72" cy="60" r="14" fill="#15479c" />
+              <path d="M72 52v16M64 60h16" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-dark">
+          <div class="card-topbar">
+            <button type="button" class="btn-back" data-go="loginView">&larr; Back</button>
+            <h2 class="card-heading">Register Agent</h2>
+          </div>
+
+          <form id="registerForm" novalidate>
+            <div class="field-stack">
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.5 0-8.25 2.25-8.25 5.25V21h16.5v-1.5c0-3-3.75-5.25-8.25-5.25Z" />
+                  </svg>
+                </span>
+                <span class="input-divider"></span>
+                <input id="regName" type="text" autocomplete="name" placeholder="Full Name" required />
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-6.5-3a1.5 1.5 0 0 1 3 0v3h-3V7Z" />
+                  </svg>
+                </span>
+                <span class="input-divider"></span>
+                <input id="regPassword" type="password" autocomplete="new-password" placeholder="Password" required />
+                <button type="button" class="toggle-btn" data-target="regPassword" aria-label="Toggle password visibility"></button>
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">&#9742;</span>
+                <span class="input-divider"></span>
+                <span class="prefix-code">+91</span>
+                <input id="regPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Phone Number" required />
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-6.5-3a1.5 1.5 0 0 1 3 0v3h-3V7Z" />
+                  </svg>
+                </span>
+                <span class="input-divider"></span>
+                <input id="regPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 Digit Pin" required />
+                <button type="button" class="toggle-btn" data-target="regPin" aria-label="Toggle PIN visibility"></button>
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">&#9993;</span>
+                <span class="input-divider"></span>
+                <input id="regOtp" type="text" inputmode="numeric" maxlength="6" placeholder="OTP Code" required />
+                <button type="button" class="btn-send-otp" id="regSendOtp">Send</button>
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">&#128279;</span>
+                <span class="input-divider"></span>
+                <input id="regInvite" type="text" placeholder="Invite Code (Optional)" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary-gold">Sign Up</button>
+            <div id="regMsg" class="form-msg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESET PASSWORD -->
+      <section id="resetView" class="view" aria-label="Reset Password">
+        <div class="reset-spacer"></div>
+        <div class="card-light">
+          <div class="card-topbar">
+            <button type="button" class="btn-back" data-go="loginView">&larr; Back</button>
+            <h2 class="card-heading">Reset Password</h2>
+          </div>
+
+          <form id="resetForm" novalidate>
+            <div class="field-stack">
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">&#9742;</span>
+                <span class="input-divider"></span>
+                <span class="prefix-code">+91</span>
+                <input id="resetPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Phone Number" required />
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-6.5-3a1.5 1.5 0 0 1 3 0v3h-3V7Z" />
+                  </svg>
+                </span>
+                <span class="input-divider"></span>
+                <input id="resetPassword" type="password" placeholder="New Password" required />
+                <button type="button" class="toggle-btn" data-target="resetPassword" aria-label="Toggle new password visibility"></button>
+              </div>
+
+              <div class="input-pill">
+                <span class="input-icon" aria-hidden="true">&#9993;</span>
+                <span class="input-divider"></span>
+                <input id="resetOtp" type="text" inputmode="numeric" maxlength="6" placeholder="OTP Code" required />
+                <button type="button" class="btn-send-otp" id="resetSendOtp">Send</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary-dark">Reset Password</button>
+            <div id="resetMsg" class="form-msg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SUPPORT & POLICY -->
+      <section id="supportView" class="view" aria-label="Support and Policy">
+        <div class="reset-spacer"></div>
+        <div class="card-light">
+          <div class="card-topbar">
+            <button type="button" class="btn-back" data-go="loginView">&larr; Back</button>
+            <h2 class="card-heading">Support &amp; Policy</h2>
+          </div>
+
+          <div class="support-section">
+            <h3>Admin Support Desk</h3>
+            <p>For agent onboarding, account access, or security verification assistance, please reach out to your authorized desk administrator.</p>
+          </div>
+
+          <div class="support-section">
+            <h3>Data &amp; Privacy Protection</h3>
+            <p>Account credentials and verification codes are handled strictly for authentication and account security.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="footer-shield" aria-hidden="true">
+      <div class="footer-lock">
+        <svg width="22" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-6.5-3a1.5 1.5 0 0 1 3 0v3h-3V7Z" />
+        </svg>
+      </div>
+      <div class="footer-bar">SAFE &bull; SECURE &bull; RELIABLE</div>
+    </div>
+  </div>
+
+  <!-- Centered OTP sent pill -->
+  <div id="otpSentPill" class="otp-sent-pill" role="status" aria-live="polite">OTP sent</div>
+
+  <!-- Login Verification Modal -->
+  <div id="verifyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
+    <div class="modal-verify">
+      <div class="modal-verify-head">
+        <h2 id="verifyTitle">Login Verification</h2>
+        <button type="button" class="modal-close" id="closeVerifyBtn" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-sub">Tap Send to request a 6-digit OTP and confirm your login.</p>
+      <p class="modal-target" id="verifyTarget">OTP target: +91 9566328170</p>
+
+      <form id="verifyForm" novalidate>
+        <div class="input-pill">
+          <span class="input-icon" aria-hidden="true">&#128273;</span>
+          <span class="input-divider"></span>
+          <input id="verifyOtpInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Enter 6-digit OTP" required />
+          <button type="button" class="btn-send-otp" id="verifySendOtp">Send</button>
+        </div>
+
+        <button type="submit" class="btn-primary-dark">Confirm</button>
+        <div id="verifyMsg" class="form-msg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Registration Submitted Modal -->
+  <div id="regSuccessModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="regSuccessTitle">
+    <div class="modal-alert">
+      <h2 id="regSuccessTitle" class="modal-alert-title">wcwallet-admin-panel says</h2>
+      <p class="modal-alert-body">Registration submitted.</p>
+      <div class="modal-alert-actions">
+        <button type="button" class="modal-alert-ok" id="regSuccessOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      const EYE_ON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+      const STORAGE_KEY = "wc_wallet_agents_v1";
+      let memoryAgents = {};
+      let pendingLoginPhone = "";
+      let lastRegisteredPhone = "";
+
+      function loadAgents() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") return parsed;
+          }
+        } catch (_) {}
+        return memoryAgents;
+      }
+
+      function saveAgent(phone, record) {
+        const agents = loadAgents();
+        agents[phone] = record;
+        memoryAgents = agents;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(agents));
+        } catch (_) {}
+      }
+
+      function normalizePhone(val) {
+        const digits = String(val || "").replace(/\D/g, "");
+        if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+        return digits;
+      }
+
+      function showView(viewId) {
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        const target = document.getElementById(viewId) || document.getElementById("loginView");
+        target.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll(".toggle-btn").forEach((btn) => {
+        btn.innerHTML = EYE_OFF_SVG;
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.target);
+          if (!input) return;
+          const isHidden = input.type === "password";
+          input.type = isHidden ? "text" : "password";
+          btn.innerHTML = isHidden ? EYE_ON_SVG : EYE_OFF_SVG;
+        });
+      });
+
+      ["loginPin", "regPin"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("keydown", (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const allowed = ["Backspace", "Delete", "Tab", "Escape", "Enter", "ArrowLeft", "ArrowRight", "Home", "End"];
+          if (allowed.includes(e.key)) return;
+          if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+        });
+        const sanitize = () => {
+          const cleaned = el.value.replace(/\D/g, "").slice(0, 6);
+          if (el.value !== cleaned) el.value = cleaned;
+        };
+        el.addEventListener("input", sanitize);
+        el.addEventListener("paste", (e) => {
+          e.preventDefault();
+          const pasted = (e.clipboardData || window.clipboardData).getData("text") || "";
+          const digits = pasted.replace(/\D/g, "").slice(0, 6);
+          el.value = digits;
+        });
+      });
+
+      ["regPhone", "resetPhone"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", () => {
+          el.value = el.value.replace(/\D/g, "").slice(0, 10);
+        });
+      });
+
+      ["regOtp", "resetOtp", "verifyOtpInput"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", () => {
+          el.value = el.value.replace(/\D/g, "").slice(0, 6);
+        });
+      });
+
+      let pillTimer = null;
+      function showOtpSentPill() {
+        const pill = document.getElementById("otpSentPill");
+        pill.classList.add("show");
+        clearTimeout(pillTimer);
+        pillTimer = setTimeout(() => {
+          pill.classList.remove("show");
+        }, 1600);
+      }
+
+      const countdownTimers = {};
+      function startCountdown(btnId, seconds = 60) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        clearInterval(countdownTimers[btnId]);
+        let left = seconds;
+        btn.disabled = true;
+        btn.textContent = left + "s";
+        countdownTimers[btnId] = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(countdownTimers[btnId]);
+            btn.disabled = false;
+            btn.textContent = "Send";
+          } else {
+            btn.textContent = left + "s";
+          }
+        }, 1000);
+      }
+
+      document.getElementById("regSendOtp").addEventListener("click", () => {
+        const phone = document.getElementById("regPhone").value.trim();
+        if (phone.length < 10) {
+          setMsg("regMsg", "Please enter a valid 10-digit phone number.");
+          return;
+        }
+        setMsg("regMsg", "");
+        showOtpSentPill();
+        startCountdown("regSendOtp", 60);
+      });
+
+      document.getElementById("resetSendOtp").addEventListener("click", () => {
+        const phone = document.getElementById("resetPhone").value.trim();
+        if (phone.length < 10) {
+          setMsg("resetMsg", "Please enter a valid 10-digit phone number.");
+          return;
+        }
+        setMsg("resetMsg", "");
+        showOtpSentPill();
+        startCountdown("resetSendOtp", 60);
+      });
+
+      document.getElementById("verifySendOtp").addEventListener("click", () => {
+        setMsg("verifyMsg", "");
+        showOtpSentPill();
+        startCountdown("verifySendOtp", 60);
+      });
+
+      function setMsg(id, text, ok = false) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle("ok", ok);
+      }
+
+      document.querySelectorAll("[data-go]").forEach((btn) => {
+        btn.addEventListener("click", () => showView(btn.dataset.go));
+      });
+      document.getElementById("openRegisterBtn").addEventListener("click", () => showView("registerView"));
+      document.getElementById("openResetBtn").addEventListener("click", () => showView("resetView"));
+      document.getElementById("openSupportBtn").addEventListener("click", () => showView("supportView"));
+
+      document.getElementById("registerForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("regName").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const phone = document.getElementById("regPhone").value.trim();
+        const pin = document.getElementById("regPin").value.trim();
+        const otp = document.getElementById("regOtp").value.trim();
+        const invite = document.getElementById("regInvite").value.trim();
+
+        if (!name) return setMsg("regMsg", "Please enter your full name.");
+        if (password.length < 4) return setMsg("regMsg", "Please enter a password.");
+        if (!/^\d{10}$/.test(phone)) return setMsg("regMsg", "Please enter a 10-digit phone number.");
+        if (!/^\d{6}$/.test(pin)) return setMsg("regMsg", "PIN must be exactly 6 digits.");
+        if (!/^\d{4,6}$/.test(otp)) return setMsg("regMsg", "Please enter the OTP code.");
+
+        setMsg("regMsg", "");
+        saveAgent(phone, { name, password, phone, pin, invite });
+        lastRegisteredPhone = phone;
+        document.getElementById("regSuccessModal").classList.add("open");
+      });
+
+      document.getElementById("regSuccessOk").addEventListener("click", () => {
+        document.getElementById("regSuccessModal").classList.remove("open");
+        if (lastRegisteredPhone) {
+          document.getElementById("loginPhone").value = lastRegisteredPhone;
+        }
+        document.getElementById("registerForm").reset();
+        showView("loginView");
+      });
+
+      document.getElementById("resetForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const phone = document.getElementById("resetPhone").value.trim();
+        const newPass = document.getElementById("resetPassword").value;
+        const otp = document.getElementById("resetOtp").value.trim();
+
+        if (!/^\d{10}$/.test(phone)) return setMsg("resetMsg", "Please enter a 10-digit phone number.");
+        if (newPass.length < 4) return setMsg("resetMsg", "Please enter a new password.");
+        if (!/^\d{4,6}$/.test(otp)) return setMsg("resetMsg", "Please enter the OTP code.");
+
+        const agents = loadAgents();
+        if (agents[phone]) {
+          agents[phone].password = newPass;
+          saveAgent(phone, agents[phone]);
+        }
+        setMsg("resetMsg", "Password updated. Returning to login...", true);
+        setTimeout(() => {
+          document.getElementById("loginPhone").value = phone;
+          document.getElementById("resetForm").reset();
+          setMsg("resetMsg", "");
+          showView("loginView");
+        }, 900);
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rawPhone = document.getElementById("loginPhone").value.trim();
+        const phone = normalizePhone(rawPhone);
+        const password = document.getElementById("loginPassword").value;
+        const pin = document.getElementById("loginPin").value.trim();
+
+        if (phone.length < 10) return setMsg("loginMsg", "Please enter a valid phone number.");
+        if (!password) return setMsg("loginMsg", "Please enter your password.");
+        if (!/^\d{6}$/.test(pin)) return setMsg("loginMsg", "6 Digit Pin must contain only 6 digits.");
+
+        const agents = loadAgents();
+        const saved = agents[phone];
+        if (saved && (saved.password !== password || saved.pin !== pin)) {
+          return setMsg("loginMsg", "Invalid password or 6 Digit Pin.");
+        }
+
+        setMsg("loginMsg", "");
+        pendingLoginPhone = phone.slice(-10);
+        document.getElementById("verifyTarget").textContent = "OTP target: +91 " + pendingLoginPhone;
+        document.getElementById("verifyOtpInput").value = "";
+        setMsg("verifyMsg", "");
+        document.getElementById("verifyModal").classList.add("open");
+      });
+
+      document.getElementById("closeVerifyBtn").addEventListener("click", () => {
+        document.getElementById("verifyModal").classList.remove("open");
+      });
+
+      document.getElementById("verifyForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const otp = document.getElementById("verifyOtpInput").value.trim();
+        if (!/^\d{4,6}$/.test(otp)) {
+          return setMsg("verifyMsg", "Please enter a valid 6-digit OTP.");
+        }
+        document.getElementById("verifyModal").classList.remove("open");
+        const agents = loadAgents();
+        const agentName = (agents[pendingLoginPhone] && agents[pendingLoginPhone].name) || ("+91 " + pendingLoginPhone);
+        const bar = document.getElementById("sessionBar");
+        document.getElementById("sessionText").textContent = "Verified: " + agentName;
+        bar.classList.add("show");
+        setMsg("loginMsg", "Login verified successfully.", true);
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        document.getElementById("sessionBar").classList.remove("show");
+        setMsg("loginMsg", "");
+      });
+    })();
+  </script>
+</body>
+</html>
