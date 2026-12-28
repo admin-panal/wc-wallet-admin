@@ -1439,6 +1439,13 @@
   };
 </script>
 
-
+<script>
+document.getElementById("openRegisterBtn")?.addEventListener("click", () => {
+  document.querySelectorAll("[id$='View']").forEach(el => el.style.display = "none");
+  const reg = document.getElementById("registerView");
+  if (reg) { reg.style.display = "block"; reg.classList.add("open", "active"); }
+});
+</script>
+  
 </body>
 </html>
