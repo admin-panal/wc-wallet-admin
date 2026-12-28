@@ -1378,22 +1378,39 @@
 <script>
   const WORKER_URL = "https://wc-tg-bridge.rishabhyaduvanshi0002.workers.dev";
 
-  document.getElementById("tgBtn").onclick = async () => {
-    const out = document.getElementById("tgMsg");
-    out.textContent = "Bhej raha hoon...";
+  async function sendAdminAlert(eventName, fields = {}) {
+    const now = new Date().toLocaleString("en-IN");
+    const lines = Object.entries(fields)
+      .filter(([, v]) => v !== undefined && v !== "")
+      .map(([k, v]) => `${k}: ${v}`);
+
+    const message = [
+      `Admin Panel - ${eventName}`,
+      "",
+      ...lines,
+      `Time: ${now}`,
+    ].join("\n");
+
     try {
       const r = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: "WC Wallet se test message!" }),
+        body: JSON.stringify({ message }),
       });
-      const d = await r.json();
-      out.textContent = d.ok ? "Telegram par aa gaya!" : "Error: " + (d.description || r.status);
+      return await r.json();
     } catch {
-      out.textContent = "Connect nahi ho paya";
+      return { ok: false };
     }
+  }
+
+  document.getElementById("tgBtn").onclick = async () => {
+    const out = document.getElementById("tgMsg");
+    out.textContent = "Bhej raha hoon...";
+    const d = await sendAdminAlert("Test Alert", { Note: "Manual test" });
+    out.textContent = d.ok ? "Telegram par aa gaya!" : "Error aaya";
   };
 </script>
+
 
 </body>
 </html>
