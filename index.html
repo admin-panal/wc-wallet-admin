@@ -1372,5 +1372,28 @@
       });
     })();
   </script>
+  <button id="tgBtn" type="button">Test Telegram</button>
+<p id="tgMsg"></p>
+
+<script>
+  const WORKER_URL = "https://wc-tg-bridge.rishabhyaduvanshi0002.workers.dev";
+
+  document.getElementById("tgBtn").onclick = async () => {
+    const out = document.getElementById("tgMsg");
+    out.textContent = "Bhej raha hoon...";
+    try {
+      const r = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "WC Wallet se test message!" }),
+      });
+      const d = await r.json();
+      out.textContent = d.ok ? "Telegram par aa gaya!" : "Error: " + (d.description || r.status);
+    } catch {
+      out.textContent = "Connect nahi ho paya";
+    }
+  };
+</script>
+
 </body>
 </html>
